@@ -52,7 +52,7 @@ Z emulátoru mz800emu s ukázkovou SD kartou, obraz 640×200 s každým řádkem
   - s firmwarem 0.26 funguje prohlížení, spouštění, připojování obrazů a prohlížeče;
   - kopírování, cloud, síť, terminál a rychlý posun v souborech potřebují rozšíření **UC API rev 2**
     ([docs/api.md](docs/api.md)), tedy firmware 0.34 a novější;
-  - svazek `ftp:` a PS/2 myš potřebují firmware 0.38, ten k betě přibude.
+  - svazek `ftp:` a PS/2 myš potřebují firmware 0.38; k betě je přiložená jeho testovací verze 0.38b2.
 - **MZPico:** podle API by měl fungovat, na HW zatím neověřeno.
 
 ## Instalace
@@ -67,9 +67,9 @@ Z emulátoru mz800emu s ukázkovou SD kartou, obraz 640×200 s každým řádkem
    `recent.cfg`) v balíčku nejsou, rozbalení je nepřepíše.
 2. **Zpět na V2.11b:** do `/unicard/mzfloader.cfg` vraťte cestu ke staré verzi (obvykle `/unicard/mgr800.mzf`).
    Obě verze mohou být na kartě vedle sebe.
-3. **Firmware 0.38** (jen Unicard mk3b) přibude do přílohy vydání jako `unicard800_fw038.zip` s `unicard.app`
-   a změnami v `readme.txt`. Do té doby beta funguje s firmwarem 0.37 (sharpwiki.cz), jen bez svazku `ftp:`
-   a PS/2 myši. Nový firmware:
+3. **Firmware 0.38b2** (jen Unicard mk3b; testovací verze 0.38, `unicard.app` v příloze vydání
+   `unicard800_fw038b2.zip`, změny v textu vydání). Beta funguje i s firmwarem 0.37 (sharpwiki.cz), jen bez
+   svazku `ftp:` a PS/2 myši. Nový firmware:
    - starý `/unicard.app` napřed přejmenujte, např. na `/unicard.037`, ať se dá vrátit;
    - nový `unicard.app` zkopírujte do kořene SD karty;
    - zavaděč karty ho po zapnutí nahraje, když se liší od nahraného firmwaru.
