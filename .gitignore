@@ -1,0 +1,9 @@
+build/
+work/
+__pycache__/
+*.pyc
+.venv*/
+
+# Third-party material without a licence (other programs, ROM dumps): local only, never commit.
+input/
+*.rom

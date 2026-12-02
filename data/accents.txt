@@ -1,0 +1,103 @@
+# Accented letters of the font (tools/genfont.py, docs/font.md).
+# Line: character, base letter, mode, row 0, row 1 (hex, bit 0 = leftmost pixel), comment.
+# Modes:
+#   R  rows 0 and 1 replace those of the base glyph, rows 2-7 stay from the CG-ROM (Lamac's CP/M);
+#   U  row 0 = row 0 given, row 1 = row 1 given OR row 0 of the base glyph (accent over a capital, generic);
+#   B  row 0 given is ORed into row 7 (a mark below the letter: ogonek, cedilla);
+#   P  plain base letter (no accent drawn).
+
+# Taken over from Lamac's CP/M v1.4 (thin table at F148h, KOI-8 code in the comment).
+á a R 20 10   KOI-8 C1
+ë e R 24 00   KOI-8 C2
+č c R 28 10   KOI-8 C3
+ď d R 68 50   KOI-8 C4
+ě e R 28 10   KOI-8 C5
+ŕ r R 20 10   KOI-8 C6
+ü u R 24 00   KOI-8 C8
+í i R 20 10   KOI-8 C9
+ů u R 18 18   KOI-8 CA
+ĺ l R 98 50   KOI-8 CB
+ľ l R B8 50   KOI-8 CC
+ö o R 24 00   KOI-8 CD
+ň n R 28 10   KOI-8 CE
+ó o R 20 10   KOI-8 CF
+ô o R 3C 00   KOI-8 D0
+ä a R 24 00   KOI-8 D1
+ř r R 28 10   KOI-8 D2
+š s R 28 10   KOI-8 D3
+ť t R 58 28   KOI-8 D4
+ú u R 20 10   KOI-8 D5
+é e R 20 10   KOI-8 D7
+ý y R 20 10   KOI-8 D9
+ž z R 28 10   KOI-8 DA
+Á A R 20 3C   KOI-8 E1
+Ë E R 24 7E   KOI-8 E2
+Č C R 28 3C   KOI-8 E3
+Ď D R 28 3E   KOI-8 E4
+Ě E R 28 7E   KOI-8 E5
+Ŕ R R 20 3E   KOI-8 E6
+Ü U R 24 42   KOI-8 E8
+Í I R 20 38   KOI-8 E9
+Ů U R 18 5A   KOI-8 EA
+Ĺ L R 12 0A   KOI-8 EB
+Ľ L R 2A 12   KOI-8 EC
+Ö O R 24 3C   KOI-8 ED
+Ň N R 28 52   KOI-8 EE
+Ó O R 20 3C   KOI-8 EF
+Ô O R 3C 18   KOI-8 F0
+Ä A R 24 3C   KOI-8 F1
+Ř R R 28 3E   KOI-8 F2
+Š S R 28 3C   KOI-8 F3
+Ť T R 28 7C   KOI-8 F4
+Ú U R 10 4A   KOI-8 F5
+É E R 20 7E   KOI-8 F7
+Ý Y R 20 54   KOI-8 F9
+Ž Z R 28 7E   KOI-8 FA
+
+# Other letters of CP852 with the same accent shapes (generic, Claude 2026-11-11). Lower case: mode R with the
+# accent alone (letters without an ascender start in row 2); capitals: mode U.
+â a R 10 28   circumflex (caret)
+ć c R 20 10   acute
+ő o R 50 28   double acute
+î i R 10 28   circumflex
+ź z R 20 10   acute
+ś s R 20 10   acute
+ă a R 24 18   breve
+ń n R 20 10   acute
+ű u R 50 28   double acute
+ż z R 18 00   dot
+Ő O U 50 28   double acute
+Ź Z U 20 10   acute
+Ć C U 20 10   acute
+Ś S U 20 10   acute
+Â A U 10 28   circumflex
+Ż Z U 18 00   dot
+Ă A U 24 18   breve
+Î I U 10 28   circumflex
+Ń N U 20 10   acute
+Ű U U 50 28   double acute
+# marks below the letter (row 7 is empty for the capitals and the letters without a descender)
+ç c B 18 00   cedilla
+ş s B 18 00   cedilla
+ţ t B 18 00   cedilla
+Ç C B 18 00   cedilla
+Ş S B 18 00   cedilla
+Ţ T B 18 00   cedilla
+ą a B 20 00   ogonek
+ę e B 20 00   ogonek
+Ą A B 20 00   ogonek
+Ę E B 20 00   ogonek
+# no own shape yet: the plain letter
+ł l P 00 00
+Ł L P 00 00
+đ d P 00 00
+Đ D P 00 00
+# spacing accents on an empty cell (base sp = space)
+ˇ sp R 28 10   caron (Lamac's DCh)
+´ sp R 20 10   acute (Lamac's E0h)
+¨ sp R 24 00   diaeresis
+˝ sp R 50 28   double acute
+˘ sp R 24 18   breve
+˙ sp R 18 00   dot
+¸ sp B 18 00   cedilla
+˛ sp B 20 00   ogonek

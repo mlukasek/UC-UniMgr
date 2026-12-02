@@ -1,0 +1,207 @@
+; RAM of the core outside the program file (docs/vyvoj.md, memory map). Zeroed at start except the font.
+; tools/genvars.py turns this into build/gen/vars.inc.
+
+; Memory map (MZ-800 native mode, ROMs off; VRAM mapped only while drawing):
+;   0000h-00FFh  vectors (RETN at 0066h for an NMI)
+;   0100h-05FFh  variables and buffers (below)
+;   0600h-07FFh  stack
+;   0800h-0FFFh  font, 256 glyphs CP852 (built at start from the CG-ROM)
+;   1000h-1FFFh  directory index and scratch (never read while the CG-ROM is mapped)
+;   2000h-5FFFh  core (program file)
+;   6000h-7FFFh  work area of the modules
+;   8000h-BFFFh  directory entries (VRAM window while drawing)
+;   C000h-FFFFh  module slot
+
+STACK_TOP = 0800
+FONT = 0800
+DIR_INDEX = 1000
+DIR_MAX = 320           ; 800 entries (hex); the index takes 1000h-163Fh
+WORK_AREA = 6000
+DIR_AREA = 8000
+MOD_SLOT = C000
+
+@0100 0600 variables and buffers
+vars_start      0       ; start of the zeroed block
+core_state      1       ; 0 = starting, 1 = running (tests wait for it)
+; Unicard
+uc_present      1       ; 0 = no card, 1 = card answered REVD
+uc_sts          4       ; last status read (uc_status4)
+uc_revd         4       ; REVD: major, minor, subtype, PC type
+uc_info         16      ; INFO 95h (all zero on a card without it)
+uc_caps         2       ; capabilities (CAP_* in card.asm)
+uc_stream       1       ; non-zero while a directory or file stream is open (no other commands then)
+; screen (scr_col and scr_row together: ld (scr_col),de with E = column, D = row)
+scr_col         1
+scr_row         1
+scr_attr        1       ; A_* (screen.asm)
+scr_fontp       2       ; the font: its 8 pages (one a pixel line, API_FONT); 0 = the core's font (font_std)
+scr_color       1       ; 0 = mono 640x200, 1 = 4 colours (VRAM extension)
+linebuf         84      ; text of scr_draw
+scr_sof         2       ; HW scroll offset (register units, 40 = one row)
+scr_sofmax      2       ; rows of the scroll area * 40, 0 = no area
+scr_srow        1       ; first row of the scroll area (for the tests)
+; keyboard
+kbd_mat         12      ; key matrix, active high, one byte per column (10, 11: the joysticks JOY1, JOY2)
+kbd_prev        12      ; the matrix at the last read (keys gone down = kbd_mat AND NOT kbd_prev)
+kbd_mods        1       ; column 8 as read: bit 0 SHIFT, bit 6 CTRL
+kbd_last        1       ; key id (column * 8 + bit + 1) of the key pressed last while held, 0 = none
+kbd_rep         2       ; steps of the 8253 counter 1 (64 us) to the next autorepeat
+kbd_t           2       ; counter 1 at the last scan of the held key
+kbd_wait1       1       ; 1 = the first repeat of the held key not yet (kbd_scan)
+kbd_text        1       ; 1: text is typed (an input line, the editor): SHIFT + letter a capital, not a command
+kbd_nrep        1       ; repeats of the held key so far (up to KBD_ACCEL: then a cursor key is fast)
+kbd_key         1       ; last key code (bit 7 = special)
+kbd_alpha       1       ; ALPHA held (a modifier: ALPHA+letter = K_ALT+n)
+kbd_ready       1       ; 1 = kbd_key not taken yet
+; clock and frames
+frame_cnt       2
+clk_div         1
+clk_time        3       ; hours, minutes, seconds shown
+clk_new         3       ; last read from the RTC
+clk_text        9
+net_state       1       ; the network left of the clock: 0 none, 1/2 wired up/down, 3 Wi-Fi off, 4-6 its bars
+net_cnt         1       ; seconds to the next look at the network
+net_link        1       ; STATUS LINK + 1 (1 down, 2 up; 0 none)
+net_rssi        1       ; STATUS RSSI without its sign (51 = -51 dBm; 0 none)
+net_cloud       1       ; STATUS CLOUD (fw 0.32): 0 OFF or none, 1 WAIT, 2 OK, 3 FAIL
+cloud_state     1       ; the cloud left of the network: 0 none, 1 the cloud
+net_grace       1       ; seconds after the start while the cable is not up yet (blinking), NET_GRACE = over
+fd_lead         1       ; fmt_dec16: a digit was written
+num32           4       ; fmt_dec32
+txtbuf          84      ; scratch text
+; windows and dialogs
+ui_base         2       ; routine that repaints the base screen (below the windows), 0 = none
+win_cnt         1       ; open windows
+wr_rows         2       ; win_close: the rows of the closed window (E = last, D = first)
+win_stack       8       ; their descriptors (WIN_MAX words)
+dlg_text        2
+dlg_foot        2
+dlg_win         8       ; descriptor of the dialog window
+dlg_frow        1       ; the row (in the window) of its bottom line: the buttons of dlg_choose
+ch_n            1       ; dlg_choose: the buttons "[x]..." of the bottom line
+ch_sel          1       ; the one marked
+ch_col          6       ; their columns (in the window), lengths, letters
+ch_len          6
+ch_letters      6
+; input line
+in_buf          2
+in_max          1
+in_w            1
+in_col          1       ; in_col and in_row together (ld (in_col),de)
+in_row          1
+in_len          1
+in_pos          1
+in_first        1
+in_bt           1       ; frames to the next blink of the cursor
+; main loop
+ui_keyh         2       ; routine handling a key of the current screen (A, CF as kbd_poll)
+ui_idle         2       ; routine called once per frame from the main loop, 0 = none
+; directory (dir.asm)
+dir_count       2       ; entries in the index
+dir_ndirs       2
+dir_nfiles      2
+dir_end         2       ; first free byte in DIR_AREA
+dir_trunc       1       ; 1 = the directory had more entries than fit
+dl_size         4       ; size being read
+sort_gap        2
+sort_i          2
+sort_j          2
+sort_tmp        2
+; browser (browser.asm)
+br_ready        1       ; 1 = br_start ran (br_resume)
+br_cur          2       ; selected entry
+br_first        2       ; first entry of the page
+br_delay        1       ; frames to the STAT of the selected entry (0 = done)
+br_stat_ok      1       ; 1 = stat_buf holds the selected entry
+br_date_on      1       ; 1 = row 23 shows a date (br_detail_date)
+br_mzt          1       ; the MZ type of the selected program file (0 = none), read with the STAT
+br_name_len     1       ; length of the name shown on row 23
+br_bar          1       ; slot inverted as the bar (br_invert), 0FFh = none
+brr_rows        2       ; br_repaint_rows: E = last row, D = first
+br_slot_st      36      ; PAGE slots: what each shows (SST_* in browser.asm)
+bf_st           1       ; br_format: the state of the slot formatted
+stat_buf        56      ; STAT result (FILINFO, 55 bytes)
+; effects (fx.asm)
+fx_state        1       ; 0 done, 1 MZ-800 logo, 2 title, 3 Sharp logo
+fx_pos          1       ; column of the MZ-800 logo / line of the Sharp logo
+fx_tw           1       ; characters of the title typed
+fx_timer        1
+fx_blink        1
+fx_trail        1
+fx_shown        1       ; 1 = the effects are over, the logos are drawn on every repaint
+title_buf       48      ; the title: "Unicard Manager 3.0 beta 1 (fw 0.34)" (ui_make_title, version.inc)
+title_len       1
+mnt_a           9       ; row 1: the image in floppy A (the name without folder and extension; mnt_read)
+mnt_b           9       ;        floppy B
+mnt_r           9       ;        the RAM disk
+mnt_q           9       ;        the Quick disk
+mnt_tmp         41      ; mnt_name: the last part of the path
+fx_anim         1       ; an animation now and then: 0 none, 1 the wave of the MZ-800 logo, 2 the oars
+fx_anim_t       1       ; its step
+fx_anim_tm      1       ; frames to its next step
+fx_anim_next    1       ; which one comes next (by turns)
+wv_t            1       ; wave_draw: the step
+; running a program (run.asm)
+run_name        2       ; name of the program (in DIR_AREA)
+run_jfont       1       ; 1 = the Japanese font exists; at the start 0 = CG-ROM, 2 = the font file
+run_off         4       ; the record's offset in the file (an inner one of an MZT: API_RUN_AT), 0 = the first
+; mounting and information (mount.asm, info.asm)
+mnt_unit        1
+mnt_win         8       ; descriptor of the panel window
+; modules and menus (modules.asm, menu.asm)
+mod_count       1
+mod_cur         1
+mod_entry       1
+mod_cr          1       ; the module asked for CR (1) or a module (its key) on the entry afterwards (core_info +25)
+mod_ret         1       ; that module ran: the asking one (+ 1) again afterwards, 0 none
+mod_ext         3
+next_mod        1       ; CI_NEXT: a module (number + 1) the entry goes to after this one (the module sets it)
+next_arg        1       ;          the argument of a viewer (VA_*), together with next_mod
+mod_ftype       1       ; the type and flags of the entry the module was called for (a module handed the entry on
+mod_fflags      1       ; gets them too)
+mod_dirty       1       ; MF_DIRAREA of a module of this run (one handing the entry on): the directory again
+bar_shift       1       ; 1 = the menu line shows F6-F10 (SHIFT held alone a moment, bar_idle)
+bar_cnt         1       ; frames SHIFT has been held alone
+bar_col         5       ; the columns of F1-F5 on the menu line (where a menu opens)
+mod_hdr         64      ; header read by mod_scan
+menu_cur        1
+menu_sel        1
+menu_n          1
+menu_wp         2
+menu_list       48      ; MENU_ITEMS x 3
+menu_win        8
+fx_idle         2       ; frames without a key in the browser (the title effects again: fx.asm)
+sort_flags      1       ; bit 0 Z-A, bit 1 case sensitive (the View menu, ALPHA+O)
+; find by letters in the browser (find.asm)
+find_buf        16
+find_len        1
+find_t          2       ; frame_cnt of the last character
+find_left       2
+; cloud: waiting for the card's background work (cloud.asm)
+bg_text         2
+bg_name         2
+bg_open         1
+bg_frames       1
+bg_pct          1
+bg_cancel       1       ; 1 = the last wait was cancelled (ESC)
+bg_vol          1       ; 1 = the wait is for ftp: (the window says FTP), bg_volume
+; the progress bar (scr_pbar, screen.asm)
+pb_pct          1
+pb_w            1
+pb_full         1       ; the full cells
+pb_part         1       ; the pixels in the next cell
+pb_pos          2       ; its first cell (scr_col, scr_row)
+pb_txt          8       ; " 100 % "
+app_sel         1       ; the application of F2 Apps the module mounts runs: its number + 1 (0 none; CI_APP)
+memext          1       ; MemExt found at start (mx_detect): 0 none, 1 PEHU (Peroutka-Hucik), 2 Luftner
+sharp_buf       280     ; the Sharp logo doubled (sharp_init: LOGO_SHARP_W x LOGO_SHARP_H, tools/genlogo.py checks it)
+vars_end        0
+
+@1640 2000 buffers (never read while the CG-ROM is mapped: only at the start)
+cur_path        256     ; current directory, absolute ("/", "/GAMES")
+pathbuf         256     ; scratch path (directory + name)
+br_find         66      ; name of the directory left upwards (the cursor goes back to it)
+modpath         32      ; path of a module file
+mod_table       1248    ; MOD_MAX x MOD_REC
+fk_mod          10      ; F1-F10: the module of a direct action (number + 1, 0 none; from the headers, MH_FKEY)
+fk_lbl          70      ; their labels on the menu line (7 bytes each, 00h-ended)

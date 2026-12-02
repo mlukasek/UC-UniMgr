@@ -1,0 +1,2 @@
+# MCP server of mz800emu (mcp-server/mcp_server.py) is written for the 1.x API (FastMCP); mcp 2.x renamed it.
+mcp>=1.0,<2
