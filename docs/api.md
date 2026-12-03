@@ -182,7 +182,7 @@ Podle MZPico. Klient fw 0.26 čte jen bit 7 a nic nepozná.
 | 3 | OVERFLOW | přetečení bufferu parametrů |
 | 4 | NO_FILE | TELL/SIZE/SEEK/TRUNC/SYNC bez otevřeného souboru, zápis do souboru bez FA_WRITE |
 | 5 | BUSY | operace na pozadí běží (bit 6), COPY nebo SETCONFIG s otevřeným souborem |
-| 6 | FATFS | chyba FatFs, FRESULT je v bajtu 3; od fw 0.34 i neuložená cache souboru při CLOSE, SYNC, TRUNC a zápisu přes hranici 4 KB (FRESULT 7 = karta plná, 1 = chyba SD) |
+| 6 | FATFS | chyba FatFs, FRESULT je v bajtu 3; od fw 0.34 i neuložená cache souboru při CLOSE, SYNC, TRUNC a zápisu přes hranici 4 KB (FRESULT 7 = karta plná, 1 = chyba SD); po fw 0.38b2 FRESULT 16 (`FR_LOCKED`) = soubor je připojený obraz disku (OPEN se zápisem, RENAME, UNLINK, cíl COPY a stahování), napřed ho odpojit |
 | 7 | CLOUD | chyba svazku `cloud:`, v bajtu 3 kód CLOUD_ERR_* (§4.6) |
 
 Příkazy NET A0h–A9h mají vlastní kódy 6–11 (`E:\SAPI_GIT\BomberNet\docs\net-protocol.md`). Význam kódu tedy

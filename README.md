@@ -121,6 +121,20 @@ Leží v `/unicard/umgr/disabled/`, manažer je nenačte. Zapnou se přesunem do
 - **Bus load test** (SHIFT+L): čtení z portů karty různou hustotou a jeho vliv na VGA výstup karty (proto manažer
   čte z karty nejvýš bajt každých 42 T).
 
+## Testovací programy
+
+`build.cmd` přeloží i malé programy na zkoušení skutečného MZ-800 s kartou. Ve vydání nejsou: na SD kartu je
+zkopírujte a spusťte z manažeru. Většina běží v režimu MZ-700 a výsledek ukáže na obrazovce.
+
+| Program | Co zkouší |
+|---|---|
+| `build/uctest.mzf` (UCTEST) | firmware karty: každá zkouška UC API rev 2 vypíše OK nebo FAIL, výsledek uloží do `/UCTEST/RESULT.TXT`; pracuje v `/UCTEST` a své soubory po sobě smaže |
+| `build/wftest.mzf` (WFTEST) | zápis do VRAM v režimu MZ-700 přes registr formátu zápisu WF jako na skutečném GDG (12 případů); ověřila se s ním oprava firmwaru karty i emulátoru mz800emu |
+| `build/iowait.mzf` (IOWAIT) | čekací stavy portů karty 50h a 51h při čtení i zápisu proti portu bez zařízení, měřené čítačem 8253 |
+| `build/joytest.mzf` (JOYTEST) | joysticky JOY1 a JOY2 a myši živě: myš Atari ST (Amiga) a MSX v portu joysticku, PS/2 myš karty na portu 71h |
+| `build/sharpasc.mzf` (SHARPASC) | znaky Sharp ASCII 20h–FFh tak, jak je ukáže MZ sám (převod monitoru), k porovnání s prohlížečem manažeru (SHIFT+A) |
+| `build/cputime.mzf` (CPUTIME) | jak dlouho běží kód OpenCPU (ARM) na kartě, k porovnání s emulátorem; jádra ARM jsou v `src/test/cputime_arm.bin` |
+
 ## Překlad
 
 Potřeba: Python 3 a [pasmo](https://pasmo.speccy.org/) 0.5.3.
